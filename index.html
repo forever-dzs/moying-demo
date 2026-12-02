@@ -5,10 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/moying-demo/" />
     <meta name="theme-color" content="#1677ff" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <title>墨影 AI · 小说转短视频工作台</title>
-    <script type="module" crossorigin src="./assets/index-plG5_3Te.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DXEK5GHp.css">
+    <link rel="icon" type="image/svg+xml" href="/moying-demo/favicon.svg" />
+    <title>墨影 AI · 小说转短视频工作台</title>    <script type="module" crossorigin src="/moying-demo/assets/index-plG5_3Te.js"></script>
+    <link rel="stylesheet" crossorigin href="/moying-demo/assets/index-DXEK5GHp.css">
   </head>
   <body>
     <div id="root"></div>
@@ -16,7 +15,7 @@
     if ("serviceWorker" in navigator && !navigator.serviceWorker.controller && !sessionStorage.getItem("moying-demo-sw-reloaded")) {
       sessionStorage.setItem("moying-demo-sw-reloaded", "1");
       navigator.serviceWorker
-        .register("./mockServiceWorker.js")
+        .register("/moying-demo/mockServiceWorker.js")
         .then(() => navigator.serviceWorker.ready)
         .then(() => window.location.reload())
         .catch(() => {});
@@ -48,15 +47,15 @@
         { batch_id: "replacement-episodes-001", kind: "RESET_EPISODES", root_name: "剧集拆分方案 v2", project_id: "project-snow", script_id: "script-snow-001", episode_id: null, parent_batch_id: null, created_at: "2026-11-29T08:15:00Z", purge_after: "2026-12-06T08:15:00Z", remaining_seconds: 345600, item_counts: { EPISODE: 8, SHOT_VERSION: 36 }, source_job_id: "job-split-episodes-001", dependent_count: 0, restorable: true, blocked_reason: null },
       ];
       const recycleItems = [
-        { batch_id: "recycle-asset-001", root_resource_type: "ASSET", root_resource_id: "asset-snow-character", root_name: "沈砚 · 角色设定", project_id: "project-snow", project_name: "雪落长安", thumbnail_url: "./assets/asset-1.jpg", deleted_at: "2026-12-01T09:10:00Z", purge_after: "2026-12-08T09:10:00Z", remaining_seconds: 518400, item_counts: { ASSET: 1, ASSET_VERSION: 3 }, deleted_by: "user-demo", restorable: true, blocked_reason: null, status: "RECOVERABLE" },
-        { batch_id: "recycle-video-001", root_resource_type: "EPISODE_VIDEO", root_resource_id: "episode-video-snow-02", root_name: "第 2 集整集视频", project_id: "project-snow", project_name: "雪落长安", thumbnail_url: "./assets/shot-2.jpg", deleted_at: "2026-11-29T16:45:00Z", purge_after: "2026-12-06T16:45:00Z", remaining_seconds: 345600, item_counts: { EPISODE_VIDEO: 1, VIDEO_SEGMENT: 8 }, deleted_by: "user-demo", restorable: true, blocked_reason: null, status: "EXPIRING" },
+        { batch_id: "recycle-asset-001", root_resource_type: "ASSET", root_resource_id: "asset-snow-character", root_name: "沈砚 · 角色设定", project_id: "project-snow", project_name: "雪落长安", thumbnail_url: "/moying-demo/assets/asset-1.jpg", deleted_at: "2026-12-01T09:10:00Z", purge_after: "2026-12-08T09:10:00Z", remaining_seconds: 518400, item_counts: { ASSET: 1, ASSET_VERSION: 3 }, deleted_by: "user-demo", restorable: true, blocked_reason: null, status: "RECOVERABLE" },
+        { batch_id: "recycle-video-001", root_resource_type: "EPISODE_VIDEO", root_resource_id: "episode-video-snow-02", root_name: "第 2 集整集视频", project_id: "project-snow", project_name: "雪落长安", thumbnail_url: "/moying-demo/assets/shot-2.jpg", deleted_at: "2026-11-29T16:45:00Z", purge_after: "2026-12-06T16:45:00Z", remaining_seconds: 345600, item_counts: { EPISODE_VIDEO: 1, VIDEO_SEGMENT: 8 }, deleted_by: "user-demo", restorable: true, blocked_reason: null, status: "EXPIRING" },
       ];
       const wrap = (data, status = 200) => ({ status, body: JSON.stringify({ code: status, message: "成功", data }) });
       const route = (method, url, body) => {
         const path = url.pathname;
         if (path === "/api/v1/auth/login" && method === "POST") {
           localStorage.setItem(demoSessionKey, "1");
-          return wrap(demoLogin());
+          return localStorage.getItem(demoSessionKey) === "1" ? wrap(demoLogin()) : wrap(null, 401);
         }
         if (path === "/api/v1/auth/register" && method === "POST") return wrap(demoUser, 201);
         if (path === "/api/v1/auth/me" && method === "GET") {
