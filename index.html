@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#1677ff" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>墨影 AI · 小说转短视频工作台</title>
+    <script type="module" crossorigin src="./assets/index-plG5_3Te.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DXEK5GHp.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  <script>
+    if ("serviceWorker" in navigator && !navigator.serviceWorker.controller && !sessionStorage.getItem("moying-demo-sw-reloaded")) {
+      sessionStorage.setItem("moying-demo-sw-reloaded", "1");
+      navigator.serviceWorker
+        .register("./mockServiceWorker.js")
+        .then(() => navigator.serviceWorker.ready)
+        .then(() => window.location.reload())
+        .catch(() => {});
+    }
+  </script>  <script>
+    (() => {
+      const NativeXHR = window.XMLHttpRequest;
+      const demoUser = {
+        id: "user-demo",
+        phone: "13800000000",
+        status: "ACTIVE",
+        created_at: "2026-11-01T08:00:00Z",
+      };
+      const demoSessionKey = 'moying-demo-session';
+      const demoLogin = () => ({
+        access_token: `demo-access-${Date.now()}`,
+        token_type: "Bearer",
+        expires_in: 1800,
+        session_expires_in: 86400,
+        user: demoUser,
+      });
+      const prompts = [
+        { prompt_key: "novel.analysis", title: "小说分析", description: "提取人物、世界观、主线冲突和关键情节。", content: "请分析这部小说的人物、世界观、主线冲突、关键情节与改编潜力。", default_content: "请分析这部小说的人物、世界观、主线冲突、关键情节与改编潜力。", default_version: "1.0.0", custom_version: null, is_customized: false, required_placeholders: ["{{novel_content}}"], locked_rules: ["必须输出结构化分析"], updated_at: null },
+        { prompt_key: "script.writer", title: "剧本创作", description: "将小说内容改编为可拍摄的短剧剧本。", content: "请将小说内容改编为适合短视频平台的连续短剧剧本。", default_content: "请将小说内容改编为适合短视频平台的连续短剧剧本。", default_version: "1.0.0", custom_version: 2, is_customized: true, required_placeholders: ["{{analysis}}"], locked_rules: ["每集必须有明确冲突"], updated_at: "2026-11-28T09:30:00Z" },
+        { prompt_key: "storyboard.planner", title: "分镜规划", description: "按剧集生成镜头、景别、时长和画面提示词。", content: "请根据剧集内容拆分镜头，输出景别、时长、画面描述和配音建议。", default_content: "请根据剧集内容拆分镜头，输出景别、时长、画面描述和配音建议。", default_version: "1.0.0", custom_version: null, is_customized: false, required_placeholders: ["{{episode_content}}"], locked_rules: ["单镜头建议不超过 15 秒"], updated_at: null },
+      ];
+      const replacements = [
+        { batch_id: "replacement-storyboard-001", kind: "RESET_STORYBOARD", root_name: "第 1 集分镜重新规划", project_id: "project-snow", script_id: "script-snow-001", episode_id: "episode-snow-001", parent_batch_id: null, created_at: "2026-11-30T10:20:00Z", purge_after: "2026-12-07T10:20:00Z", remaining_seconds: 432000, item_counts: { SHOT_VERSION: 12, ASSET_VERSION: 3 }, source_job_id: "job-storyboard-001", dependent_count: 2, restorable: true, blocked_reason: null },
+        { batch_id: "replacement-episodes-001", kind: "RESET_EPISODES", root_name: "剧集拆分方案 v2", project_id: "project-snow", script_id: "script-snow-001", episode_id: null, parent_batch_id: null, created_at: "2026-11-29T08:15:00Z", purge_after: "2026-12-06T08:15:00Z", remaining_seconds: 345600, item_counts: { EPISODE: 8, SHOT_VERSION: 36 }, source_job_id: "job-split-episodes-001", dependent_count: 0, restorable: true, blocked_reason: null },
+      ];
+      const recycleItems = [
+        { batch_id: "recycle-asset-001", root_resource_type: "ASSET", root_resource_id: "asset-snow-character", root_name: "沈砚 · 角色设定", project_id: "project-snow", project_name: "雪落长安", thumbnail_url: "./assets/asset-1.jpg", deleted_at: "2026-12-01T09:10:00Z", purge_after: "2026-12-08T09:10:00Z", remaining_seconds: 518400, item_counts: { ASSET: 1, ASSET_VERSION: 3 }, deleted_by: "user-demo", restorable: true, blocked_reason: null, status: "RECOVERABLE" },
+        { batch_id: "recycle-video-001", root_resource_type: "EPISODE_VIDEO", root_resource_id: "episode-video-snow-02", root_name: "第 2 集整集视频", project_id: "project-snow", project_name: "雪落长安", thumbnail_url: "./assets/shot-2.jpg", deleted_at: "2026-11-29T16:45:00Z", purge_after: "2026-12-06T16:45:00Z", remaining_seconds: 345600, item_counts: { EPISODE_VIDEO: 1, VIDEO_SEGMENT: 8 }, deleted_by: "user-demo", restorable: true, blocked_reason: null, status: "EXPIRING" },
+      ];
+      const wrap = (data, status = 200) => ({ status, body: JSON.stringify({ code: status, message: "成功", data }) });
+      const route = (method, url, body) => {
+        const path = url.pathname;
+        if (path === "/api/v1/auth/login" && method === "POST") {
+          localStorage.setItem(demoSessionKey, "1");
+          return wrap(demoLogin());
+        }
+        if (path === "/api/v1/auth/register" && method === "POST") return wrap(demoUser, 201);
+        if (path === "/api/v1/auth/me" && method === "GET") {
+          return localStorage.getItem(demoSessionKey) === "1" ? wrap(demoUser) : wrap(null, 401);
+        }
+        if (path === "/api/v1/auth/refresh" && method === "POST") {
+          return localStorage.getItem(demoSessionKey) === "1" ? wrap(demoLogin()) : wrap(null, 401);
+        }
+        if (path === "/api/v1/auth/logout" && method === "POST") {
+          localStorage.removeItem(demoSessionKey);
+          return { status: 204, body: "" };
+        }
+        if (path === "/api/v1/prompts" && method === "GET") return wrap(prompts);
+        const promptMatch = path.match(/^\/api\/v1\/prompts\/([^/]+)$/);
+        if (promptMatch) {
+          const prompt = prompts.find((item) => item.prompt_key === promptMatch[1]);
+          if (!prompt) return wrap(null, 404);
+          if (method === "PUT") {
+            const payload = JSON.parse(body || "{}");
+            prompt.content = String(payload.content || prompt.content);
+            prompt.is_customized = prompt.content !== prompt.default_content;
+            prompt.custom_version = (prompt.custom_version || 0) + 1;
+            prompt.updated_at = new Date().toISOString();
+          }
+          if (method === "DELETE") {
+            prompt.content = prompt.default_content;
+            prompt.is_customized = false;
+            prompt.custom_version = null;
+            prompt.updated_at = new Date().toISOString();
+          }
+          return wrap(prompt);
+        }
+        const replacementList = path.match(/^\/api\/v1\/projects\/([^/]+)\/replacement-history$/);
+        if (replacementList && method === "GET") {
+          const items = replacements.filter((item) => item.project_id === replacementList[1]);
+          return wrap({ items, total: items.length, page: 1, page_size: 20 });
+        }
+        const replacementRestore = path.match(/^\/api\/v1\/replacement-history\/([^/]+)\/restore$/);
+        if (replacementRestore && method === "POST") return wrap({ restored_batch_id: replacementRestore[1], archived_current_batch_id: `replacement-current-${Date.now()}`, message: "已恢复历史版本" });
+        const replacementDelete = path.match(/^\/api\/v1\/replacement-history\/([^/]+)$/);
+        if (replacementDelete && method === "DELETE") return wrap({ batch_id: replacementDelete[1], deleted_batch_count: 1, message: "历史版本已永久删除" });
+        if (path === "/api/v1/resources/recycle-bin" && method === "GET") return wrap({ items: recycleItems, total: recycleItems.length, page: 1, page_size: 10 });
+        const recycleDetail = path.match(/^\/api\/v1\/resources\/recycle-bin\/([^/]+)$/);
+        if (recycleDetail) {
+          const item = recycleItems.find((entry) => entry.batch_id === recycleDetail[1]);
+          if (!item) return wrap(null, 404);
+          if (method === "GET") return wrap({ ...item, items: [{ resource_type: item.root_resource_type, resource_id: item.root_resource_id, cascade: true }] });
+          if (method === "DELETE") return wrap({ batch_id: item.batch_id, root_resource_type: item.root_resource_type, root_resource_id: item.root_resource_id, status: "DELETED", message: "已永久删除，数据无法恢复", error_code: null, media_deleted: 1 });
+        }
+        if (path === "/api/v1/resources/batch-restore" && method === "POST") return wrap({ items: (JSON.parse(body || "{}").items || []).map((item) => ({ ...item, status: "RESTORED", restored_at: new Date().toISOString(), error_code: null, message: "资源已恢复" })), summary: { total_count: 1, restored_count: 1, rejected_count: 0, pending_count: 0 } });
+        if (path === "/api/v1/resources/recycle-bin/batch-delete" && method === "POST") return wrap({ items: (JSON.parse(body || "{}").batch_ids || []).map((id) => ({ batch_id: id, status: "DELETED", message: "已永久删除，数据无法恢复", error_code: null, media_deleted: 1 })), summary: { total_count: 1, deleted_count: 1, rejected_count: 0 } });
+        return null;
+      };
+      class DemoXHR extends EventTarget {
+        constructor() {
+          super();
+          this.readyState = 0;
+          this.status = 0;
+          this.response = null;
+          this.responseText = "";
+          this.responseURL = "";
+          this.upload = new EventTarget();
+          this.withCredentials = false;
+          this.timeout = 0;
+          this.responseType = "";
+          this.onreadystatechange = null;
+          this.onload = null;
+          this.onerror = null;
+          this.onloadend = null;
+          this._headers = {};
+          this._native = null;
+        }
+        open(method, url) {
+          this._method = String(method || "GET").toUpperCase();
+          this._url = new URL(String(url), window.location.href);
+          this.responseURL = this._url.href;
+          this.readyState = 1;
+          if (this.onreadystatechange) this.onreadystatechange();
+        }
+        setRequestHeader(name, value) { this._headers[name] = value; }
+        overrideMimeType() {}
+        getAllResponseHeaders() { return "content-type: application/json\r\n"; }
+        getResponseHeader(name) { return String(name).toLowerCase() === "content-type" ? "application/json" : null; }
+        abort() {}
+        _finish(result) {
+          this.status = result.status;
+          this.responseText = result.body;
+          this.response = result.body;
+          this.readyState = 4;
+          if (this.onreadystatechange) this.onreadystatechange();
+          if (this.onload) this.onload(new ProgressEvent("load"));
+          this.dispatchEvent(new ProgressEvent("load"));
+          if (this.onloadend) this.onloadend(new ProgressEvent("loadend"));
+          this.dispatchEvent(new ProgressEvent("loadend"));
+        }
+        send(body) {
+          const result = route(this._method, this._url, typeof body === "string" ? body : "");
+          if (result) {
+            window.setTimeout(() => this._finish(result), 40);
+            return;
+          }
+          this._native = new NativeXHR();
+          this._native.open(this._method, this._url.href);
+          this._native.withCredentials = this.withCredentials;
+          Object.entries(this._headers).forEach(([name, value]) => this._native.setRequestHeader(name, value));
+          this._native.onreadystatechange = () => {
+            this.readyState = this._native.readyState;
+            this.status = this._native.status;
+            this.response = this._native.response;
+            this.responseText = this._native.responseText;
+            if (this.onreadystatechange) this.onreadystatechange();
+          };
+          this._native.onload = (event) => { if (this.onload) this.onload(event); };
+          this._native.onerror = (event) => { if (this.onerror) this.onerror(event); };
+          this._native.onloadend = (event) => { if (this.onloadend) this.onloadend(event); };
+          this._native.send(body);
+        }
+      }
+      DemoXHR.UNSENT = 0;
+      DemoXHR.OPENED = 1;
+      DemoXHR.HEADERS_RECEIVED = 2;
+      DemoXHR.LOADING = 3;
+      DemoXHR.DONE = 4;
+      window.XMLHttpRequest = DemoXHR;
+    })();
+  </script>  </body>
+</html>
