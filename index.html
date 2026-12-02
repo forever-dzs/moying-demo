@@ -53,22 +53,22 @@
       const wrap = (data, status = 200) => ({ status, body: JSON.stringify({ code: status, message: "成功", data }) });
       const route = (method, url, body) => {
         const path = url.pathname;
-        if (path === "/api/v1/auth/login" && method === "POST") {
+        if (path === "/moying-demo/api/v1/auth/login" && method === "POST") {
           localStorage.setItem(demoSessionKey, "1");
           return localStorage.getItem(demoSessionKey) === "1" ? wrap(demoLogin()) : wrap(null, 401);
         }
-        if (path === "/api/v1/auth/register" && method === "POST") return wrap(demoUser, 201);
-        if (path === "/api/v1/auth/me" && method === "GET") {
+        if (path === "/moying-demo/api/v1/auth/register" && method === "POST") return wrap(demoUser, 201);
+        if (path === "/moying-demo/api/v1/auth/me" && method === "GET") {
           return localStorage.getItem(demoSessionKey) === "1" ? wrap(demoUser) : wrap(null, 401);
         }
-        if (path === "/api/v1/auth/refresh" && method === "POST") {
+        if (path === "/moying-demo/api/v1/auth/refresh" && method === "POST") {
           return localStorage.getItem(demoSessionKey) === "1" ? wrap(demoLogin()) : wrap(null, 401);
         }
-        if (path === "/api/v1/auth/logout" && method === "POST") {
+        if (path === "/moying-demo/api/v1/auth/logout" && method === "POST") {
           localStorage.removeItem(demoSessionKey);
           return { status: 204, body: "" };
         }
-        if (path === "/api/v1/prompts" && method === "GET") return wrap(prompts);
+        if (path === "/moying-demo/api/v1/prompts" && method === "GET") return wrap(prompts);
         const promptMatch = path.match(/^\/api\/v1\/prompts\/([^/]+)$/);
         if (promptMatch) {
           const prompt = prompts.find((item) => item.prompt_key === promptMatch[1]);
@@ -97,7 +97,7 @@
         if (replacementRestore && method === "POST") return wrap({ restored_batch_id: replacementRestore[1], archived_current_batch_id: `replacement-current-${Date.now()}`, message: "已恢复历史版本" });
         const replacementDelete = path.match(/^\/api\/v1\/replacement-history\/([^/]+)$/);
         if (replacementDelete && method === "DELETE") return wrap({ batch_id: replacementDelete[1], deleted_batch_count: 1, message: "历史版本已永久删除" });
-        if (path === "/api/v1/resources/recycle-bin" && method === "GET") return wrap({ items: recycleItems, total: recycleItems.length, page: 1, page_size: 10 });
+        if (path === "/moying-demo/api/v1/resources/recycle-bin" && method === "GET") return wrap({ items: recycleItems, total: recycleItems.length, page: 1, page_size: 10 });
         const recycleDetail = path.match(/^\/api\/v1\/resources\/recycle-bin\/([^/]+)$/);
         if (recycleDetail) {
           const item = recycleItems.find((entry) => entry.batch_id === recycleDetail[1]);
@@ -105,8 +105,8 @@
           if (method === "GET") return wrap({ ...item, items: [{ resource_type: item.root_resource_type, resource_id: item.root_resource_id, cascade: true }] });
           if (method === "DELETE") return wrap({ batch_id: item.batch_id, root_resource_type: item.root_resource_type, root_resource_id: item.root_resource_id, status: "DELETED", message: "已永久删除，数据无法恢复", error_code: null, media_deleted: 1 });
         }
-        if (path === "/api/v1/resources/batch-restore" && method === "POST") return wrap({ items: (JSON.parse(body || "{}").items || []).map((item) => ({ ...item, status: "RESTORED", restored_at: new Date().toISOString(), error_code: null, message: "资源已恢复" })), summary: { total_count: 1, restored_count: 1, rejected_count: 0, pending_count: 0 } });
-        if (path === "/api/v1/resources/recycle-bin/batch-delete" && method === "POST") return wrap({ items: (JSON.parse(body || "{}").batch_ids || []).map((id) => ({ batch_id: id, status: "DELETED", message: "已永久删除，数据无法恢复", error_code: null, media_deleted: 1 })), summary: { total_count: 1, deleted_count: 1, rejected_count: 0 } });
+        if (path === "/moying-demo/api/v1/resources/batch-restore" && method === "POST") return wrap({ items: (JSON.parse(body || "{}").items || []).map((item) => ({ ...item, status: "RESTORED", restored_at: new Date().toISOString(), error_code: null, message: "资源已恢复" })), summary: { total_count: 1, restored_count: 1, rejected_count: 0, pending_count: 0 } });
+        if (path === "/moying-demo/api/v1/resources/recycle-bin/batch-delete" && method === "POST") return wrap({ items: (JSON.parse(body || "{}").batch_ids || []).map((id) => ({ batch_id: id, status: "DELETED", message: "已永久删除，数据无法恢复", error_code: null, media_deleted: 1 })), summary: { total_count: 1, deleted_count: 1, rejected_count: 0 } });
         return null;
       };
       class DemoXHR extends EventTarget {
