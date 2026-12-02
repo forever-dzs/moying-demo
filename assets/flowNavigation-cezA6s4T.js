@@ -1,0 +1,1 @@
+const e=s=>`/projects/new?projectId=${s}`,n=(s,r=!1)=>!r&&s.shot_total>0?`/episodes/${s.id}/storyboard`:`/episodes/${s.id}`,i=(s,r,t,o=!1)=>!r||r.status!=="READY"?e(s):o?`/projects/${s}/scripts/${r.id}`:t.length>0?`/projects/${s}/scripts/${r.id}/episodes`:`/projects/${s}/scripts/${r.id}`;export{e as a,n as e,i as p};

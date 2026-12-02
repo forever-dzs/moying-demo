@@ -1,0 +1,1 @@
+import{aw as a,ax as o,aH as c,ay as t}from"./index-plG5_3Te.js";const p=e=>t("/projects",e),j=e=>t(`/projects/${e}`),d=e=>a("/projects",e,{headers:{"Idempotency-Key":o()}}),n=(e,s)=>c({method:"PUT",url:`/projects/${e}`,data:s});export{j as a,d as c,p as g,n as u};

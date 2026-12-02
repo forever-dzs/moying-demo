@@ -1,0 +1,1 @@
+import{r as t}from"./index-plG5_3Te.js";const n=()=>{const[e,c]=t.useState(!1),a=t.useCallback(()=>{c(!0)},[]),r=t.useCallback(()=>{c(!1)},[]),s=t.useCallback(async o=>{a();try{return await o()}catch(l){throw r(),l}},[a,r]);return{locked:e,lock:a,unlock:r,run:s}};export{n as u};

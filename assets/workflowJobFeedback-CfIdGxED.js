@@ -1,0 +1,1 @@
+import{aJ as t}from"./index-plG5_3Te.js";const c=(e,r)=>e.status==="SUCCEEDED"?{type:"success",content:r.success}:e.status==="CANCELLED"?{type:"info",content:r.cancelled}:{type:"error",content:t[e.error_code??""]??e.error_message??r.failure};export{c as g};
